@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
+  <title id="title">Voyager AI</title>
+  <desc id="description">An indigo travel chart with a plotted route and the subtitle “A smarter starting point for your trip.”</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#161735"/>
+      <stop offset="1" stop-color="#32216b"/>
+    </linearGradient>
+    <linearGradient id="route" x1="684" y1="272" x2="1067" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#ead9ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#bab1ff" stroke-opacity=".13"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="360" rx="26"/></clipPath>
+    <clipPath id="chart"><rect x="598" width="602" height="360"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path d="M0 0h1200v360H0z" fill="url(#background)"/>
+    <g clip-path="url(#chart)">
+      <path d="M598 0h602v360H598z" fill="url(#grid)"/>
+      <g fill="none" stroke="#b5a7f4" stroke-opacity=".28" stroke-width="1.2">
+        <path d="M561 328c64-121 102-143 184-144 58-1 75-23 101-64C881 66 927 62 986 71c91 14 142 44 227-15"/>
+        <path d="M562 351c71-122 110-148 192-150 61-1 84-26 112-66 28-42 64-51 119-44 97 12 149 53 228-13"/>
+        <path d="M577 367c66-109 109-146 183-146 63 0 86-27 123-72 27-34 60-47 102-38 104 22 157 47 228-12"/>
+        <path d="M599 378c64-101 110-138 172-138 61 0 87-25 128-71 28-31 50-42 85-35 88 16 151 52 230-6"/>
+        <path d="M626 394c60-92 112-132 154-132 62 0 100-31 136-70 25-28 43-38 71-32 84 19 160 43 229-5"/>
+        <path d="M655 403c61-86 106-116 135-118 63-4 108-36 142-72 17-17 36-32 55-29 85 12 165 49 231-5"/>
+        <path d="M838-6c47 28 102 29 153 18 80-17 160-9 225 42m-394-60c56 50 115 56 172 40 77-22 150-12 222 40"/>
+      </g>
+      <path d="M685 273c21-52 80-42 115-68 32-24 34-65 74-82 40-17 68 19 107 7 28-8 43-36 79-47" fill="none" stroke="url(#route)" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>
+      <circle cx="685" cy="273" r="13" fill="#22204e" stroke="#a5b4fc" stroke-width="2"/>
+      <circle cx="685" cy="273" r="4" fill="#c7d2fe"/>
+      <circle cx="874" cy="123" r="6" fill="#c7b9ff" stroke="#34266c" stroke-width="2"/>
+      <circle cx="1060" cy="83" r="17" fill="none" stroke="#e9ddff" stroke-opacity=".45"/>
+      <circle cx="1060" cy="83" r="8" fill="#f3e8ff"/>
+      <path d="M1102 266v32m-16-16h32" stroke="#d6ceff" stroke-opacity=".6"/>
+      <path d="M1102 268l5 14-5-3-5 3z" fill="#d6ceff"/>
+    </g>
+    <path d="M598 34v292" stroke="#b5a7f4" stroke-opacity=".25"/>
+    <g transform="translate(67 73)">
+      <rect width="46" height="46" rx="13" fill="#a5b4fc" fill-opacity=".12" stroke="#a5b4fc" stroke-opacity=".45"/>
+      <path d="m13 24 20-10-6 20-5-9z" fill="none" stroke="#e0e7ff" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m22 25 11-11" stroke="#e0e7ff" stroke-width="2"/>
+    </g>
+    <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+      <text x="66" y="221" fill="#f8f7ff" font-size="86" font-weight="750" letter-spacing="-5">Voyager <tspan fill="#c7baff">AI</tspan></text>
+      <text x="70" y="270" fill="#dedbfa" font-size="25">A smarter starting point for your trip.</text>
+    </g>
+  </g>
+</svg>

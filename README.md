@@ -1,83 +1,101 @@
-# ✈️ Voyager AI — Planificador de Viajes Inteligente
+# Voyager AI
 
-![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.0--Sprint%202-blue)
-![React](https://img.shields.io/badge/Frontend-React%2018%20%7C%20Vite-61DAFB?logo=react&logoColor=black)
-![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python-009688?logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/Despliegue-Docker%20Compose-2496ED?logo=docker&logoColor=white)
-![Gemini](https://img.shields.io/badge/IA-Gemini%202.0%20Flash-8E75B2?logo=google-bard&logoColor=white)
+![Voyager AI. An indigo travel chart with waypoints along a plotted route.](docs/images/voyager-cover.svg)
 
-**Voyager AI** es una aplicación web de planificación inteligente de viajes. A partir de tu destino, fechas e intereses, el sistema orquesta datos en tiempo real (clima y noticias) y utiliza la potencia de **Google Gemini 2.0 Flash** para generar un itinerario de viaje completo, estructurado y altamente personalizado.
+Voyager AI is a Spanish-language trip planner that turns a destination, dates and travel preferences into a day-by-day itinerary. Gemini drafts the plan with weather context from Open-Meteo. The app turns the result into a timeline with activity costs, travel tips, a budget breakdown and optional walking directions.
 
----
+Built as a three-person software engineering project at the University of Castilla-La Mancha. The complete application is available on [`Sprint3-extended`](https://github.com/Javi-LC/isi-VoyagerAI/tree/Sprint3-extended).
 
-## 🌿 Flujo de Trabajo y Ramas (Git)
+[Trip planning](#trip-planning) · [Architecture](#architecture) · [Run locally](#run-locally) · [Team and contributions](#team-and-contributions)
 
-Actualmente, el desarrollo se gestiona a través de las siguientes ramas principales:
+## Trip planning
 
-* **`dev`**: Rama principal de desarrollo e integración. Contiene el código estable que ha pasado las pruebas de los distintos sprints.
-* **`sprint2`**: Rama activa actual. Enfocada en la definición de la arquitectura global, creación de prototipos (PoC) y validación tecnológica (Marzo 2026). Todos los PRs (Pull Requests) de este sprint deben apuntar aquí antes de fusionarse con `dev`.
+**Start with preferences.** Enter an origin and destination, choose dates and a budget tier, then add interests and dietary requirements. City autocomplete ranks matches from a local catalog and falls back to Nominatim. Suggestions support keyboard navigation and the form accepts free text. The planner gives feedback while the request runs and displays errors in the app.
 
----
+![The Spanish-language Voyager AI planner with Madrid and Porto selected, two travel dates and trip preferences.](docs/images/trip-planner.png)
 
-## ✨ Características Principales
+**Review the trip day by day.** Each activity pairs a time and place with a description, a tip and an estimated cost. The itinerary also brings together alerts, a category budget chart and, with a Mapbox token, daily maps with numbered stops and walking routes when directions are available.
 
-* **Generación Estructurada IA:** Prompts avanzados que obligan a la IA a devolver un JSON estricto, eliminando respuestas genéricas de texto plano.
-* **Contexto en Tiempo Real:** Integración asíncrona con Open-Meteo y NewsAPI para advertir sobre clima adverso, huelgas o eventos locales.
-* **Interfaz Glassmorphism:** Un dashboard dinámico construido con Tailwind CSS, Shadcn/ui y Radix UI, que incluye tarjetas interactivas y líneas de tiempo.
-* **Arquitectura Concurrente:** Backend en FastAPI que ejecuta llamadas a APIs externas en paralelo (`asyncio`), garantizando respuestas en menos de 10 segundos.
+![Voyager AI itinerary view showing the Madrid-to-Porto trip, export controls and the first day of activities.](docs/images/itinerary.png)
 
----
+*Screenshots from the running app. The Porto itinerary uses sample provider responses and was captured with Mapbox unconfigured.*
 
-## 🛠️ Stack Tecnológico
+**Return to a plan or take it with you.** The history view reopens plans saved to the local deployment’s SQLite database. Calendar export downloads an `.ics` file. PDF export opens a print view, where the browser provides **Save as PDF**.
 
-| Capa | Tecnologías Clave |
-| :--- | :--- |
-| **Frontend** | React 18, Vite, Tailwind CSS 3.4, Shadcn/ui, Lucide Icons |
-| **Backend** | Python 3.12, FastAPI, Httpx (Async), Pydantic |
-| **Inteligencia Artificial** | Google Gemini 2.0 Flash API |
-| **Integraciones Externas** | Open-Meteo API (Clima/Geocoding), NewsAPI (Contexto) |
-| **Infraestructura** | Docker, Docker Compose |
+## Architecture
 
----
+![The planning request moves from React and FastAPI through Open-Meteo, Gemini, and concurrent Nominatim lookups. FastAPI stores the plan in SQLite and returns it to React. The browser requests maps and walking directions from Mapbox.](docs/images/planning-flow.svg)
 
-## 🚀 Guía de Inicio Rápido
+| Layer | Implementation |
+| --- | --- |
+| Browser | React 19, TypeScript and Vite, with Tailwind via CDN, Lucide icons, Recharts and Mapbox GL. The client handles form state, itinerary rendering and exports. |
+| API | FastAPI on Python 3.12. Pydantic defines the planning request and response. HTTPX and the asynchronous Gemini SDK handle provider calls. |
+| Storage | SQLAlchemy and SQLite store the serialized itinerary. Docker Compose mounts a named volume so saved trips survive container recreation. |
 
-La forma más sencilla y recomendada de levantar todo el ecosistema es utilizando Docker.
+### How a plan is built
 
-### 1. Clonar el repositorio y cambiar a la rama activa
+1. **Resolve the destination.** FastAPI geocodes the destination with Open-Meteo, then uses `asyncio.gather` for the weather and news branches. In this snapshot the news branch returns an empty list. Open-Meteo supplies forecast context when available, and Gemini supplies any news or event suggestions shown in the result.
+2. **Generate structured output.** The backend sends trip preferences and available context to Gemini, with `gemini-2.5-flash` as the configured default. It requests JSON and validates the parsed response with Pydantic. The response fields drive the timeline, alerts and budget view.
+3. **Locate the stops.** A second `asyncio.gather` runs Nominatim lookups across the generated activities. Unresolved stops can fall back to the destination coordinates, so a marker can represent the city rather than an exact venue. The browser uses Mapbox for the basemap and walking directions.
+4. **Save and return.** The API persists the plan and returns it to React. A per-key async lock and a ten-minute, in-memory response cache coalesce repeat submissions carrying the same `X-Idempotency-Key` within a server process.
+
+The [planner router](https://github.com/Javi-LC/isi-VoyagerAI/blob/Sprint3-extended/backend/app/routers/planner.py) is the orchestration entry point. The [frontend API client](https://github.com/Javi-LC/isi-VoyagerAI/blob/Sprint3-extended/frontend/src/lib/api.ts) uses the Vite `/api` proxy first and has local backend fallbacks. [Earlier architecture notes](https://github.com/Javi-LC/isi-VoyagerAI/blob/Sprint3-extended/docs/arquitectura.md) document the initial design.
+
+## Run locally
+
+Use Git, Docker with Compose, and an internet connection for dependencies and external services. Use your own Gemini API key to generate an itinerary.
+
 ```bash
-git clone <url-del-repo> voyager-ai
+git clone --branch Sprint3-extended https://github.com/Javi-LC/isi-VoyagerAI.git voyager-ai
 cd voyager-ai
-git checkout sprint2
+cp .env.example .env
 ```
 
-## 🏗️ Arquitectura y Flujo de Datos
-A continuación se detalla el flujo de ejecución principal al solicitar un nuevo plan de viaje (`POST /api/plan`), demostrando la orquestación concurrente del backend y la comunicación con la IA:
+In PowerShell, use `Copy-Item .env.example .env` for the copy step. Edit the new, untracked `.env` in the repository root.
 
-```mermaid
-sequenceDiagram
-    actor Usuario
-    participant Frontend as Frontend (React/Vite)
-    participant Backend as Backend (FastAPI)
-    participant Externos as APIs Externas (Open-Meteo / NewsAPI)
-    participant Gemini as Gemini 2.0 Flash
+| Variable | Local configuration |
+| --- | --- |
+| `GEMINI_API_KEY` | Required for itinerary generation. Set your own server-side key. |
+| `GEMINI_MODEL` | Optional model override. The default is `gemini-2.5-flash`. |
+| `VITE_MAPBOX_TOKEN` | Optional browser-facing **public** Mapbox token. Leave the value empty to run without maps. |
+| `NEWSAPI_KEY` | Leave empty for this snapshot. The legacy NewsAPI helper is outside the active planning path. |
 
-    Usuario->>Frontend: Rellena formulario (destino, fechas, intereses)
-    Frontend->>Backend: POST /api/plan (JSON)
-    
-    note over Backend: Ejecución Concurrente (asyncio.gather)
-    par Fetch Clima
-        Backend->>Externos: Petición Open-Meteo
-    and Fetch Noticias
-        Backend->>Externos: Petición NewsAPI
-    end
-    Externos-->>Backend: Datos brutos
-    
-    Backend->>Backend: Orquestador: Construye Prompt contextualizado
-    Backend->>Gemini: Prompt forzando salida JSON
-    Gemini-->>Backend: Devuelve itinerario en JSON estructurado
-    Backend->>Backend: Valida JSON (Pydantic Models)
-    Backend-->>Frontend: 200 OK (TravelResponse)
-    
-    Frontend->>Frontend: Renderiza Dashboard (Tarjetas, Timeline, Alertas)
-    Frontend-->>Usuario: Muestra plan de viaje visual
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+| Local address | Use |
+| --- | --- |
+| [localhost:5173](http://localhost:5173) | Voyager AI |
+| [localhost:8001/docs](http://localhost:8001/docs) | FastAPI’s interactive API documentation |
+| [localhost:8001/api/v1/health](http://localhost:8001/api/v1/health) | Backend liveness endpoint |
+
+The frontend waits until the backend reports healthy. The health endpoint returns static provider status fields, so a healthy container only confirms that the backend is responding. Use `docker compose logs -f` for startup diagnostics and `docker compose down` to stop the services. On a system with Bash, Make and curl, `make test` runs local smoke checks for the service endpoints and trip history.
+
+## Team and contributions
+
+Voyager AI was built by Javier López Cabrera, Rubén Calzado and Adrián Alameda over three sprints. The team used proofs of concept to test provider calls and rendering, and kept UI mockups alongside architecture notes in Sprint 2. Sprint 3 brought the redesigned UI and persistence together, then added startup checks and smoke tests for the integrated services. The final extension builds on that branch history.
+
+| Branch | What it contains |
+| --- | --- |
+| `main` | Project overview and documentation images. |
+| `dev` | Early FastAPI orchestration, React dashboard and provider and rendering proofs of concept. |
+| `sprint2` | Provider experiments, architecture notes and UI mockups. |
+| `sprint3` | The redesigned interface and the SQLite-backed service baseline. |
+| `Sprint3-temp` | Frontend/backend integration, shared history, city suggestions and local operations tooling. |
+| `Sprint3-extended` | Final integrated snapshot, including activity maps, budget visualization and calendar and print exports. |
+
+### Javier López Cabrera · [Javi-LC](https://github.com/Javi-LC)
+
+- **Initial full-stack baseline.** Introduced the initial FastAPI planner, typed request and response models, provider adapters and concurrent weather/news orchestration. Added the first React dashboard and provider and rendering proofs of concept. [Backend baseline](https://github.com/Javi-LC/isi-VoyagerAI/commit/a89a5eb) · [Frontend and proofs of concept](https://github.com/Javi-LC/isi-VoyagerAI/commit/fc123b3)
+- **Planner integration and history.** Connected the redesigned frontend to the backend, added local city autocomplete and a history interface over the existing SQLite-backed service, and added request fallback and per-key idempotency. [Frontend integration](https://github.com/Javi-LC/isi-VoyagerAI/commit/6e17b95) · [Autocomplete, history and request handling](https://github.com/Javi-LC/isi-VoyagerAI/commit/4a96734)
+- **Local operations.** Added the environment template and ignore rules, updated Docker Compose and the Vite proxy, and added Makefile commands for service startup, health and history smoke checks, logs and container status. [Environment template](https://github.com/Javi-LC/isi-VoyagerAI/commit/631b63a) · [Compose and Vite setup](https://github.com/Javi-LC/isi-VoyagerAI/commit/a1444f1) · [Smoke checks](https://github.com/Javi-LC/isi-VoyagerAI/commit/b8d803c) · [Status command](https://github.com/Javi-LC/isi-VoyagerAI/commit/557f68f)
+
+The redesigned interface and maps were contributed by Rubén. Adrián established the SQLite baseline and contributed the calendar and print exports, budget visualization and news-related changes. [Interface redesign](https://github.com/Javi-LC/isi-VoyagerAI/commit/ad6779a) · [Maps](https://github.com/Javi-LC/isi-VoyagerAI/commit/2911334) · [SQLite baseline](https://github.com/Javi-LC/isi-VoyagerAI/commit/ac9c10b) · [Extended features](https://github.com/Javi-LC/isi-VoyagerAI/commit/d28ced8)
+
+## Scope and limitations
+
+- Treat itinerary details, costs, alerts and generated news as planning suggestions. Check time-sensitive information with the relevant venue, operator or local source.
+- The Compose setup is for local development. History is shared across the deployment and the API has no authentication. The print export also needs output escaping before it can safely handle arbitrary generated text in a shared deployment.
+- Activity geocoding is concurrent and uncapped, and autocomplete can fall back to the public Nominatim service. Review both uses before hosting the app. The public service limits request rates and prohibits autocomplete. [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)

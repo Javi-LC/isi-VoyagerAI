@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="370" viewBox="0 0 1040 370" role="img" aria-labelledby="title description">
+  <title id="title">Voyager AI request flow</title>
+  <desc id="description">React sends a plan request to FastAPI. The backend resolves the destination and retrieves weather from Open-Meteo, requests structured output from Gemini and geocodes activities concurrently with Nominatim. FastAPI saves the plan to SQLite and returns it to React. The browser requests maps and walking directions directly from Mapbox.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="m1 1 5 3-5 3" fill="none" stroke="#7067b0" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1038" height="368" rx="22" fill="#f8f7ff" stroke="#ded9f3" stroke-width="2"/>
+  <g stroke="#7067b0" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M207 80h28"/>
+    <path d="M411 80h28"/>
+    <path d="M597 80h28"/>
+    <path d="M783 80h28"/>
+    <path d="M906 119v57"/>
+    <path d="M810 214H412"/>
+    <path d="M235 214H119v-95"/>
+    <path d="M119 214v75"/>
+  </g>
+  <g stroke="#dad5ee" fill="#fff">
+    <rect x="32" y="41" width="174" height="77" rx="12"/>
+    <rect x="440" y="41" width="156" height="77" rx="12"/>
+    <rect x="626" y="41" width="156" height="77" rx="12"/>
+    <rect x="812" y="41" width="188" height="77" rx="12"/>
+    <rect x="812" y="177" width="188" height="75" rx="12"/>
+    <rect x="32" y="291" width="174" height="51" rx="12"/>
+    <rect x="236" y="177" width="175" height="75" rx="12"/>
+  </g>
+  <rect x="236" y="41" width="175" height="77" rx="12" fill="#eae5ff" stroke="#c9bcf3"/>
+  <g text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <g fill="#282049" font-size="19" font-weight="700">
+      <text x="119" y="75">React + Vite</text>
+      <text x="324" y="75">FastAPI</text>
+      <text x="518" y="75">Open-Meteo</text>
+      <text x="704" y="75">Gemini</text>
+      <text x="906" y="75">Nominatim</text>
+      <text x="906" y="211">SQLite</text>
+      <text x="324" y="211">FastAPI response</text>
+      <text x="119" y="323">Mapbox</text>
+    </g>
+    <g fill="#524a70" font-size="14">
+      <text x="119" y="98">Trip preferences</text>
+      <text x="324" y="98">POST /api/v1/plan</text>
+      <text x="518" y="98">Destination + weather</text>
+      <text x="704" y="98">Itinerary JSON</text>
+      <text x="906" y="98">Parallel place lookups</text>
+      <text x="906" y="234">Save completed plan</text>
+      <text x="324" y="234">Return validated plan</text>
+      <text x="217" y="276">Maps and walking directions</text>
+    </g>
+  </g>
+</svg>
