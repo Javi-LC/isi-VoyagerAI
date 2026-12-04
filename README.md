@@ -4,7 +4,7 @@
 
 Voyager AI is a Spanish-language trip planner that turns a destination, dates and travel preferences into a day-by-day itinerary. Gemini drafts the plan with weather context from Open-Meteo. The app turns the result into a timeline with activity costs, travel tips, a budget breakdown and optional walking directions.
 
-Built as a three-person software engineering project at the University of Castilla-La Mancha. This portfolio overview for the FORTE programme covers [`Sprint3-extended`](https://github.com/Javi-LC/isi-VoyagerAI/tree/Sprint3-extended), the final implementation branch.
+Built as a three-person software engineering project at the University of Castilla-La Mancha. The complete application is available on [`Sprint3-extended`](https://github.com/Javi-LC/isi-VoyagerAI/tree/Sprint3-extended).
 
 [Trip planning](#trip-planning) · [Architecture](#architecture) · [Run locally](#run-locally) · [Team and contributions](#team-and-contributions)
 
@@ -39,7 +39,7 @@ Built as a three-person software engineering project at the University of Castil
 3. **Locate the stops.** A second `asyncio.gather` runs Nominatim lookups across the generated activities. Unresolved stops can fall back to the destination coordinates, so a marker can represent the city rather than an exact venue. The browser uses Mapbox for the basemap and walking directions.
 4. **Save and return.** The API persists the plan and returns it to React. A per-key async lock and a ten-minute, in-memory response cache coalesce repeat submissions carrying the same `X-Idempotency-Key` within a server process.
 
-The [planner router](backend/app/routers/planner.py) is the orchestration entry point. The [frontend API client](frontend/src/lib/api.ts) uses the Vite `/api` proxy first and has local backend fallbacks. [Earlier architecture notes](docs/arquitectura.md) document the initial design.
+The [planner router](https://github.com/Javi-LC/isi-VoyagerAI/blob/Sprint3-extended/backend/app/routers/planner.py) is the orchestration entry point. The [frontend API client](https://github.com/Javi-LC/isi-VoyagerAI/blob/Sprint3-extended/frontend/src/lib/api.ts) uses the Vite `/api` proxy first and has local backend fallbacks. [Earlier architecture notes](https://github.com/Javi-LC/isi-VoyagerAI/blob/Sprint3-extended/docs/arquitectura.md) document the initial design.
 
 ## Run locally
 
@@ -79,7 +79,7 @@ Voyager AI was built by Javier López Cabrera, Rubén Calzado and Adrián Alamed
 
 | Branch | What it contains |
 | --- | --- |
-| `main` | The original public-facing README, written during Sprint 2. |
+| `main` | Project overview and documentation images. |
 | `dev` | Early FastAPI orchestration, React dashboard and provider and rendering proofs of concept. |
 | `sprint2` | Provider experiments, architecture notes and UI mockups. |
 | `sprint3` | The redesigned interface and the SQLite-backed service baseline. |
